@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-950 text-slate-100 dark">
+<html lang="en">
 <head>
 	<!--Setting up the header, keeping these for mobile scaling-->
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Damped qKPZ Strain Field Solver</title>
 
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
+	color-scheme: dark;
       --bg-page: #0d1015;
       --bg-card: #151922;
       --bg-inset: #0b0e14;
@@ -17,6 +19,17 @@
       --rule: #2a3140;
       --accent: #38bdf8;
     }
+
+    body.light {
+  color-scheme: light;
+  --bg-page: #cbd5e1;
+  --bg-card: #e2e8f0;
+  --bg-inset: #f1f5f9;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --rule: #94a3b8;
+  --accent: #0284c7;
+}
 
     *, *::before, *::after {
       box-sizing: border-box;
@@ -31,7 +44,7 @@
       background-color: var(--bg-page);
       color: var(--text-main);
       font-family: "Latin Modern Roman", "Computer Modern Serif", Georgia, "Times New Roman", serif;
-      line-height: 1.55;
+      line-height: 1.15;
       overflow-x: hidden;
     }
 
@@ -238,6 +251,7 @@
       <div class="sidebar-footer">
         <button id="btnPlay" onclick="togglePlay()">Pause</button>
         <button onclick="resetSim()">Reset</button>
+	<button id="btnTheme" type="button" onclick="toggleTheme()">Light Mode</button>
       </div>
     </aside>
 
@@ -280,9 +294,9 @@
           <div class="chart-box-sm"><canvas id="chartRg"></canvas></div>
         </div>
         <div class="card">
-          <h4>Cluster Size N_rec(t)</h4>
-          <div class="chart-box-sm"><canvas id="chartCluster"></canvas></div>
-        </div>
+  	  <h4>Interface Width vs. Radius of Gyration W(R_g)</h4>
+  	  <div class="chart-box-sm"><canvas id="chartCluster"></canvas></div>
+	</div>
         <div class="card">
           <h4>Interface Width W(t)</h4>
           <div class="chart-box-sm"><canvas id="chartWidth"></canvas></div>
@@ -324,14 +338,45 @@
     const cTrec = document.getElementById('canvasTrec');
     let chartRg, chartCluster, chartWidth, chartInterface1D;
 
+    function getChartTheme() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        grid: isLight ? '#e2e8f0' : '#1e293b',
+        tick: isLight ? '#475569' : '#64748b'
+      };
+    }
+
+    function applyChartTheme() {
+      const { grid, tick } = getChartTheme();
+      const charts = [chartRg, chartCluster, chartWidth, chartInterface1D];
+      for (const ch of charts) {
+        if (!ch) continue;
+        ch.options.scales.x.grid.color = grid;
+        ch.options.scales.y.grid.color = grid;
+        ch.options.scales.x.ticks.color = tick;
+        ch.options.scales.y.ticks.color = tick;
+        if (ch.options.scales.x.title) ch.options.scales.x.title.color = tick;
+        if (ch.options.scales.y.title) ch.options.scales.y.title.color = tick;
+        ch.update();
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      document.getElementById('btnTheme').innerText = isLight ? 'Dark Mode' : 'Light Mode';
+      applyChartTheme();
+    }
+
     function initCharts() {
+      const { grid, tick } = getChartTheme();
       const commonOpts = {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
         scales: {
-          x: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 9 } } },
-          y: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 9 } } }
+          x: { grid: { color: grid }, ticks: { color: tick, font: { size: 9 } } },
+          y: { grid: { color: grid }, ticks: { color: tick, font: { size: 9 } } }
         },
         plugins: { legend: { display: false } }
       };
@@ -342,10 +387,16 @@
         options: commonOpts
       });
       chartCluster = new Chart(document.getElementById('chartCluster'), {
-        type: 'line',
-        data: { labels: [], datasets: [{ data: [], borderColor: '#a855f7', borderWidth: 1.5, pointRadius: 0 }] },
-        options: commonOpts
-      });
+  	type: 'line',
+  	data: { labels: [], datasets: [{ data: [], borderColor: '#a855f7', borderWidth: 1.5, pointRadius: 0 }] },
+  	options: {
+    	...commonOpts,
+    	scales: {
+      	x: { title: { display: true, text: 'R_g', color: tick }, grid: { color: grid }, ticks: { color: tick, font: { size: 9 } } },
+      	y: { title: { display: true, text: 'W', color: tick }, grid: { color: grid }, ticks: { color: tick, font: { size: 9 } } }
+    	}
+  	}
+	});
       chartWidth = new Chart(document.getElementById('chartWidth'), {
         type: 'line',
         data: { labels: [], datasets: [{ data: [], borderColor: '#f43f5e', borderWidth: 1.5, pointRadius: 0 }] },
@@ -357,8 +408,8 @@
         options: {
           ...commonOpts,
           scales: {
-            x: { title: { display: true, text: 'θ (rad)', color: '#64748b' }, grid: { color: '#1e293b' }, ticks: { color: '#64748b' } },
-            y: { title: { display: true, text: 'R(θ)', color: '#64748b' }, grid: { color: '#1e293b' }, ticks: { color: '#64748b' } }
+            x: { title: { display: true, text: 'θ (rad)', color: tick }, grid: { color: grid }, ticks: { color: tick } },
+            y: { title: { display: true, text: 'R(θ)', color: tick }, grid: { color: grid }, ticks: { color: tick } }
           }
         }
       });
@@ -516,7 +567,7 @@
       }
       const rg = Math.sqrt(sumR2 / nRec);
 
-      const numBins = 64;
+      const numBins = 256;
       const maxRInBin = new Float64Array(numBins).fill(0);
       for (let y = 0; y < L; y++) {
         for (let x = 0; x < L; x++) {
@@ -602,16 +653,17 @@
     function renderAll() {
       renderFields();
       const metrics = computeMetrics();
-      if (state.simTime > 0) {
+      if (state.simTime > 20) {
         state.timeHistory.push(state.simTime.toFixed(1));
         state.rgHistory.push(metrics.rg.toFixed(2));
         state.clusterHistory.push(metrics.nRec);
         state.widthHistory.push(metrics.width.toFixed(2));
-        if (state.timeHistory.length > 60) {
+        if (state.timeHistory.length > 600) {
           state.timeHistory.shift(); state.rgHistory.shift(); state.clusterHistory.shift(); state.widthHistory.shift();
         }
         chartRg.data.labels = state.timeHistory; chartRg.data.datasets[0].data = state.rgHistory; chartRg.update();
-        chartCluster.data.labels = state.timeHistory; chartCluster.data.datasets[0].data = state.clusterHistory; chartCluster.update();
+        // Map W(t) on y-axis against Rg(t) on x-axis
+        chartCluster.data.labels = state.rgHistory; chartCluster.data.datasets[0].data = state.widthHistory; chartCluster.update();
         chartWidth.data.labels = state.timeHistory; chartWidth.data.datasets[0].data = state.widthHistory; chartWidth.update();
         chartInterface1D.data.labels = metrics.thetaArr; chartInterface1D.data.datasets[0].data = metrics.rThetaArr; chartInterface1D.update();
       }
