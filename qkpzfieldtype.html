@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-slate-950 text-slate-100 dark">
 <head>
+	<!--Setting up the header, keeping these for mobile scaling-->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Damped qKPZ Strain Field Solver</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!--<script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -14,6 +15,36 @@
     ::-webkit-scrollbar-track { background: #090d16; }
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>-->
+	<!-- Pinned Chart.js for live simulation plots -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #0d1015;
+      --bg-card: #151922;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --rule: #2a3140;
+      --accent: #38bdf8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Latin Modern Roman", "Computer Modern Serif", Georgia, "Times New Roman", serif;
+      line-height: 1.55;
+    }
+
+    code, pre, .tabular {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body class="h-full font-sans antialiased bg-slate-950 text-slate-200 overflow-x-hidden">
