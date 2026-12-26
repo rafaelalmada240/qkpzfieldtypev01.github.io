@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+	<!--Setting up the header, keeping these for mobile scaling-->
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Damped qKPZ Strain Field Solver</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+
+	<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>Damped qKPZ Strain Solver</h1>
+        <p class="font-mono">∂_t²s̄ + (1/τ)∂_ts̄ = c²∇²s̄ + λ|∇s̄|² + η(r̄, s̄)</p>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="panel-box">
+          <h3>PDE Parameters</h3>
+          <div>
+            <div>
+              <label>Wave Speed (c)</label>
+              <span id="lblC" class="font-mono">1.00</span>
+            </div>
+            <input type="range" id="inputC" min="0.1" max="2.5" step="0.05" value="1.0">
+          </div>
+
+          <div>
+            <div>
+              <label>KPZ Nonlinearity (λ)</label>
+              <span id="lblLambda" class="font-mono">1.00</span>
+            </div>
+            <input type="range" id="inputLambda" min="0.0" max="3.0" step="0.1" value="1.0">
+          </div>
+
+          <div>
+            <div>
+              <label>Damping Timescale (τ)</label>
+              <span id="lblTau" class="font-mono">5.00</span>
+            </div>
+            <input type="range" id="inputTau" min="0.2" max="20.0" step="0.2" value="5.0">
+          </div>
+
+          <div>
+            <div>
+              <label>Quenched Noise Amp (Δ_η)</label>
+              <span id="lblNoise" class="font-mono">0.30</span>
+            </div>
+            <input type="range" id="inputNoise" min="0.0" max="2.5" step="0.05" value="0.30">
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Initial Kick</h3>
+          <div>
+            <div>
+              <label>Kick Amplitude (s̄_kick)</label>
+              <span id="lblKickAmp" class="font-mono">2.50</span>
+            </div>
+            <input type="range" id="inputKickAmp" min="0.5" max="6.0" step="0.1" value="2.5">
+          </div>
+
+          <div>
+            <div>
+              <label>Kick Radius (R_kick)</label>
+              <span id="lblKickRad" class="font-mono">4 px</span>
+            </div>
+            <input type="range" id="inputKickRad" min="1" max="12" step="1" value="4">
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Grid</h3>
+          <div>
+            <div>
+              <label>Lattice Size (L × L)</label>
+              <span id="lblL" class="font-mono">128 × 128</span>
+            </div>
+            <input type="range" id="inputL" min="64" max="1024" step="32" value="128">
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btnPlay" onclick="togglePlay()">Pause</button>
+        <button onclick="resetSim()">Reset</button>
+	<button id="btnTheme" type="button" onclick="toggleTheme()">Light Mode</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="row-3">
+        <div class="card">
+          <h4>
+            <span>Strain (s̄ / max|s̄|)</span>
+            <span id="statMaxS" class="font-mono">1.00</span>
+          </h4>
+          <div class="field-frame">
+            <canvas id="canvasStrain"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>
+            <span>Myosin / Active Proxy (m = H(s̄ - 1))</span>
+            <span id="statMaxM" class="font-mono">1.00</span>
+          </h4>
+          <div class="field-frame">
+            <canvas id="canvasMyosin"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>
+            <span>Recruitment Time (t_rec)</span>
+            <span id="statTime" class="font-mono">0.00</span>
+          </h4>
+          <div class="field-frame">
+            <canvas id="canvasTrec"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="card">
+          <h4>Radius of Gyration R_g(t)</h4>
+          <div class="chart-box-sm"><canvas id="chartRg"></canvas></div>
+        </div>
+        <div class="card">
+  	  <h4>Interface Width vs. Radius of Gyration W(R_g)</h4>
+  	  <div class="chart-box-sm"><canvas id="chartCluster"></canvas></div>
+	</div>
+        <div class="card">
+          <h4>Interface Width W(t)</h4>
+          <div class="chart-box-sm"><canvas id="chartWidth"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>1D Projected Interface R(θ)</h4>
+        <div class="chart-box-lg"><canvas id="chartInterface1D"></canvas></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
